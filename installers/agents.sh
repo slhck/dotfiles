@@ -20,6 +20,8 @@ install_agents() {
     _install_herdr_renderers
     _install_kitten
     _install_herdr_config
+    _install_herdr_app
+    _install_herdr_app_config
 
     # Gemini CLI has no Homebrew cask on Linux, so install it via npm there.
     # On macOS it comes from the Brewfile (packages component).
@@ -443,6 +445,45 @@ _install_herdr_config() {
     herdr_bin="$(_herdr_bin)"
     [[ -n "$herdr_bin" ]] && "$herdr_bin" server reload-config >/dev/null 2>&1
     return 0
+}
+
+_install_herdr_app() {
+    if is_installed herdr-app || [[ -x "$HOME/.local/bin/herdr-app" ]]; then
+        log_success "Herdr app already installed"
+        return
+    fi
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_dry "Would install Herdr app via install script"
+    else
+        curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+        log_success "Herdr app installed"
+    fi
+}
+
+# Herdr desktop app: settings, key bindings and our own mods. Shipped mods
+# are left alone; only the mod folders tracked here are replaced.
+_install_herdr_app_config() {
+    local src="$SCRIPT_DIR/herdr-app"
+    local dst="$HOME/.config/herdr-app"
+    local file mod name
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_dry "Would install Herdr app settings, keys and mods -> $dst"
+        return
+    fi
+
+    mkdir -p "$dst/mods"
+    for file in settings.json keys.json; do
+        backup_file "$dst/$file"
+        cp "$src/$file" "$dst/$file"
+    done
+    for mod in "$src/mods"/*/; do
+        name="$(basename "$mod")"
+        rm -rf "$dst/mods/$name"
+        cp -R "$mod" "$dst/mods/$name"
+    done
+    log_success "Installed Herdr app settings, keys and mods"
 }
 
 _install_agent_skills() {
