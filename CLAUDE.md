@@ -52,7 +52,7 @@ Keep company-specific `autoMode` permission context out of the tracked settings.
 
 The `agents` installer also copies `codex/AGENTS.md` to `~/.codex/AGENTS.md` with a backup; both global instruction files include the `kitten icat` image preview command. macOS gets `kitten` from the Kitty cask in the Brewfile, while Linux installs the pinned standalone binary into `~/.local/bin`.
 
-Herdr desktop app config lives in `herdr-app/`. The `agents` installer copies `settings.json` and `keys.json` to `~/.config/herdr-app/` with backups and replaces only the tracked mod folders under `~/.config/herdr-app/mods/`. Herdr's shipped mods and layouts are never tracked or edited.
+Herdr desktop app config lives in `herdr-app/`. The `agents` installer copies `settings.json` and `keys.json` to `~/.config/herdr-app/` with backups and copies the tracked `layouts/` and replaces only the tracked mod folders under `~/.config/herdr-app/mods/`. Herdr's shipped mods and layouts are read-only: change them by cloning (`herdr-app do mod.clone` / `layout.clone`) and tracking the clone, as `main-custom` and `changes-vscode` do.
 
 Global Codex defaults live in `codex/`. The `agents` installer uses `uv run codex/install-settings.py --os macos` (or `--os linux`) to merge `config.toml` and the OS overlay into `~/.codex/config.toml`, preserving comments and making a backup before changes. Keep project trust, company-specific permissions, notification paths, MCP servers, installed plugins, and app-managed state out of the shared defaults. herdr manages Codex integration hooks.
 

@@ -461,15 +461,15 @@ _install_herdr_app() {
     fi
 }
 
-# Herdr desktop app: settings, key bindings and our own mods. Shipped mods
-# are left alone; only the mod folders tracked here are replaced.
+# Herdr desktop app: settings, key bindings, our own layouts and mods.
+# Shipped layouts and mods are left alone; only tracked ones are replaced.
 _install_herdr_app_config() {
     local src="$SCRIPT_DIR/herdr-app"
     local dst="$HOME/.config/herdr-app"
     local file mod name
 
     if [[ "$DRY_RUN" == "true" ]]; then
-        log_dry "Would install Herdr app settings, keys and mods -> $dst"
+        log_dry "Would install Herdr app settings, keys, layouts and mods -> $dst"
         return
     fi
 
@@ -483,7 +483,12 @@ _install_herdr_app_config() {
         rm -rf "$dst/mods/$name"
         cp -R "$mod" "$dst/mods/$name"
     done
-    log_success "Installed Herdr app settings, keys and mods"
+    mkdir -p "$dst/layouts"
+    for file in "$src/layouts"/*.json; do
+        backup_file "$dst/layouts/$(basename "$file")"
+        cp "$file" "$dst/layouts/"
+    done
+    log_success "Installed Herdr app settings, keys, layouts and mods"
 }
 
 _install_agent_skills() {
