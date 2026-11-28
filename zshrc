@@ -462,6 +462,14 @@ elif [[ -r ~/.fzf.zsh ]]; then
   source ~/.fzf.zsh
 fi
 
+# Forgit overrides the plain Git aliases (glo, gd, etc.).
+forgit_rebase=grbi
+if [[ -r "${HOMEBREW_PREFIX:-}/share/forgit/forgit.plugin.zsh" ]]; then
+  source "${HOMEBREW_PREFIX}/share/forgit/forgit.plugin.zsh"
+elif [[ -r "$HOME/.zsh/plugins/forgit/forgit.plugin.zsh" ]]; then
+  source "$HOME/.zsh/plugins/forgit/forgit.plugin.zsh"
+fi
+
 # -----------------------------------------------
 # NVM
 # -----------------------------------------------

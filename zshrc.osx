@@ -133,11 +133,4 @@ export PATH="$HOME/go/bin:$PATH"
 # Whisper
 export GGML_METAL_PATH_RESOURCES="$HOMEBREW_PREFIX/opt/whisper-cpp/share/whisper-cpp"
 
-# -----------------------------------------------
-# Forgit
-# -----------------------------------------------
-
-forgit_rebase=grbi
-[ -f $HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh ] && source $HOMEBREW_PREFIX/share/forgit/forgit.plugin.zsh
-
 # END: OS-specific configuration file
