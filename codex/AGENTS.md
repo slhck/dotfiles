@@ -10,7 +10,6 @@
 
 ## Git Commits
 
-- DO NOT commit unless the user asked you to do so.
 - Prefer committing straight to master/main if that is the repo convention.
 - DO use conventional format: <type>(<scope>): <subject> where type = feat|fix|docs|style|refactor|test|chore|perf. Subject: 50 chars max, imperative mood ("add" not "added" or "adds"), no period. For small changes: one-line commit only. For complex changes: add body explaining what/why (72-char lines) and reference issues. Keep commits atomic (one logical change) and self-explanatory. Split into multiple commits if addressing different concerns.
 
