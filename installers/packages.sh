@@ -24,6 +24,36 @@ _install_homebrew() {
     else
         brew bundle install --file="$SCRIPT_DIR/Brewfile"
     fi
+
+    _install_rex_macos
+}
+
+# Rex has no Homebrew cask, so install the app from the latest DMG
+_install_rex_macos() {
+    if [[ -d "/Applications/Rex.app" ]]; then
+        log_success "Rex already installed"
+        return
+    fi
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_dry "Would install Rex from its latest DMG"
+        return
+    fi
+
+    local tmpdir mountpoint app
+    tmpdir=$(mktemp -d)
+    mountpoint="$tmpdir/mnt"
+    curl -fsSL "https://blob.superlogical.com/download/rex-app/stable/latest.dmg" -o "$tmpdir/Rex.dmg"
+    hdiutil attach -nobrowse -quiet -mountpoint "$mountpoint" "$tmpdir/Rex.dmg"
+    app=$(find "$mountpoint" -maxdepth 1 -name "*.app" -print -quit)
+    if [[ -n "$app" ]]; then
+        cp -R "$app" /Applications/
+        log_success "Rex installed"
+    else
+        log_error "No app found in the Rex DMG"
+    fi
+    hdiutil detach -quiet "$mountpoint"
+    rm -rf "$tmpdir"
 }
 
 _install_apt_packages() {
@@ -90,6 +120,9 @@ _install_apt_packages() {
     # Ghostty terminal emulator
     _install_ghostty_linux
 
+    # Rex server
+    _install_rex_linux
+
     # Extra tools not in apt
     _install_linux_extras
 }
@@ -128,6 +161,30 @@ _install_ghostty_linux() {
         /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
         log_success "Ghostty installed"
     fi
+}
+
+_install_rex_linux() {
+    if is_installed rex; then
+        log_success "Rex already installed"
+        return
+    fi
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_dry "Would configure Rex's apt repository and install rex"
+        return
+    fi
+
+    # Pin the Rex repository above Debian's unrelated Perl "rex" package
+    sudo install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg | \
+        sudo install -m 0644 /dev/stdin /etc/apt/keyrings/rex-archive-keyring.gpg
+    printf 'Types: deb\nURIs: https://pkgs.superlogical.com/rex/apt\nSuites: stable\nComponents: main\nSigned-By: /etc/apt/keyrings/rex-archive-keyring.gpg\n' | \
+        sudo install -m 0644 /dev/stdin /etc/apt/sources.list.d/rex.sources
+    printf 'Package: rex\nPin: origin pkgs.superlogical.com\nPin-Priority: 1001\n' | \
+        sudo install -m 0644 /dev/stdin /etc/apt/preferences.d/rex
+    sudo apt-get update
+    sudo apt-get install --assume-yes --allow-downgrades rex
+    log_success "Rex installed"
 }
 
 _install_linux_extras() {
