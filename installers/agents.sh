@@ -22,6 +22,7 @@ install_agents() {
     _install_herdr_config
     _install_herdr_app
     _install_herdr_app_config
+    _install_rex_config
 
     # Gemini CLI has no Homebrew cask on Linux, so install it via npm there.
     # On macOS it comes from the Brewfile (packages component).
@@ -450,6 +451,23 @@ _install_herdr_app_config() {
         cp "$file" "$dst/layouts/"
     done
     log_success "Installed Herdr app settings, keys, layouts and mods"
+}
+
+# Rex: key bindings and actions. Rex for Mac runs actions from the Mac's own
+# init.lua, even for remote sessions.
+_install_rex_config() {
+    local src="$SCRIPT_DIR/rex/init.lua"
+    local dst="$HOME/.config/rex/init.lua"
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_dry "Would install Rex config -> $dst"
+        return
+    fi
+
+    mkdir -p "$(dirname "$dst")"
+    backup_file "$dst"
+    cp "$src" "$dst"
+    log_success "Installed Rex config: init.lua"
 }
 
 _install_agent_skills() {
