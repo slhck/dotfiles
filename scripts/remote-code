@@ -11,6 +11,9 @@ Usage: remote-code [directory]
 Open a directory on this SSH host in VS Code on the originating computer.
 The directory defaults to the current working directory.
 
+Inside a Rex terminal, the label of the Rex client that owns the block is
+used as the originating computer.
+
 Overrides:
   REMOTE_CODE_ORIGIN_HOST  Host on which VS Code should be launched
   REMOTE_CODE_TARGET_HOST  SSH host name VS Code should connect to
@@ -27,9 +30,26 @@ if (( $# > 1 )); then
   exit 2
 fi
 
-if [[ -z "${SSH_CONNECTION:-}" ]]; then
-  echo "remote-code: not running in an SSH session" >&2
-  exit 1
+# Rex terminals are started by the Rex server, not sshd, so they lack
+# SSH_CONNECTION. Use the label of the Rex client that owns this block instead.
+rex_client_label() {
+  [[ -n "${REX_BLOCK:-}" ]] || return 1
+  command -v rex >/dev/null 2>&1 || return 1
+  command -v jq >/dev/null 2>&1 || return 1
+  local owner
+  owner="$(rex block inspect --json 2>/dev/null | jq -r '.block.owner // empty')"
+  [[ -n "$owner" ]] || return 1
+  rex client ls --json 2>/dev/null | jq -r --arg id "$owner" \
+    '.clients[] | select(.client_id == $id) | .info.label // empty'
+}
+
+if [[ -z "${REMOTE_CODE_ORIGIN_HOST:-}" && -z "${SSH_CONNECTION:-}" ]]; then
+  REMOTE_CODE_ORIGIN_HOST="$(rex_client_label || true)"
+  if [[ -z "$REMOTE_CODE_ORIGIN_HOST" ]]; then
+    echo "remote-code: not running in an SSH session or Rex terminal" >&2
+    echo "remote-code: set REMOTE_CODE_ORIGIN_HOST to the computer running VS Code" >&2
+    exit 1
+  fi
 fi
 
 remote_directory="${1:-$PWD}"
@@ -38,8 +58,6 @@ if [[ ! -d "$remote_directory" ]]; then
   exit 1
 fi
 remote_directory="$(cd "$remote_directory" && pwd -P)"
-
-origin_ip="${SSH_CONNECTION%% *}"
 
 resolve_origin_host() {
   local address="$1"
@@ -60,6 +78,7 @@ resolve_origin_host() {
 if [[ -n "${REMOTE_CODE_ORIGIN_HOST:-}" ]]; then
   origin_host="$REMOTE_CODE_ORIGIN_HOST"
 else
+  origin_ip="${SSH_CONNECTION%% *}"
   origin_host="$(resolve_origin_host "$origin_ip")"
   origin_short_host="${origin_host%%.*}"
 
