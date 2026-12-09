@@ -59,3 +59,21 @@ rex.action{
   end,
 }
 rex.bind("cmd+shift+r", "open_in_vscode")
+
+rex.action{
+  name = "switch_to_last_session",
+  title = "Switch to Last Session",
+  description = "Switch to the most recently focused other session on this host",
+  run = function(ctx)
+    if not ctx.session_id then return end
+
+    local previous, err = rex.call("focus_history.reverse", {
+      not_session_id = ctx.session_id,
+    })
+    if not previous then error(err, 0) end
+    if previous.reversed then
+      rex.client.queue("session.select", { session_id = previous.session_id })
+    end
+  end,
+}
+rex.bind("cmd+shift+a", "switch_to_last_session")
