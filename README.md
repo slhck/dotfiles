@@ -47,7 +47,7 @@ chsh -s $(which zsh)
 | `vim`        | Vim + ctrlp plugin                               |
 | `tmux`       | Tmux + TPM                                       |
 | `python`     | Pyenv + Python                                   |
-| `node`       | NVM + Node.js + yarn                             |
+| `node`       | NVM + Node.js + yarn + cf                        |
 | `ruby`       | Rbenv + Ruby                                     |
 | `scripts`    | Custom scripts to ~/.bin                         |
 | `ssh`        | SSH key generation                               |

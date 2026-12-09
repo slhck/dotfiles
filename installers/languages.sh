@@ -129,7 +129,7 @@ _install_node_version() {
 
     if [[ "$nvm_available" != "true" ]]; then
         if [[ "$DRY_RUN" == "true" ]]; then
-            log_dry "Would install Node.js $NODE_VERSION and yarn"
+            log_dry "Would install Node.js $NODE_VERSION, yarn and Cloudflare CLI (cf)"
             return 0
         fi
         log_warning "NVM not available - skipping Node.js"
@@ -138,12 +138,15 @@ _install_node_version() {
     fi
 
     if [[ "$DRY_RUN" == "true" ]]; then
-        log_dry "Would install Node.js $NODE_VERSION and yarn"
+        log_dry "Would install Node.js $NODE_VERSION, yarn and Cloudflare CLI (cf)"
     else
         nvm install "$NODE_VERSION"
         nvm use "$NODE_VERSION"
         npm install -g yarn
-        log_success "Node.js and yarn installed"
+        # workerd (Cloudflare's local runtime) fetches its binary in a
+        # postinstall script, which npm skips unless explicitly allowed
+        npm install -g --allow-scripts=workerd cf@latest
+        log_success "Node.js, yarn and Cloudflare CLI (cf) installed"
     fi
 }
 
