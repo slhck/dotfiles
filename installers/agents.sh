@@ -29,6 +29,7 @@ install_agents() {
     if [[ "$OS" == "linux" ]]; then
         _install_gemini_cli
     fi
+    _install_gemini_api_cli
 
     _install_agent_skills
 }
@@ -170,6 +171,24 @@ _install_gemini_cli() {
     else
         npm install -g @google/gemini-cli
         log_success "Gemini CLI installed"
+    fi
+}
+
+# Gemini API CLI (gemini-api), a standalone binary from GitHub releases.
+# Pin the install dir so it doesn't land in /usr/local/bin when writable.
+_install_gemini_api_cli() {
+    if is_installed gemini-api || [[ -x "$HOME/.local/bin/gemini-api" ]]; then
+        log_success "Gemini API CLI already installed"
+        return
+    fi
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_dry "Would install Gemini API CLI to ~/.local/bin via install script"
+    else
+        mkdir -p "$HOME/.local/bin"
+        curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh \
+            | GEMINI_INSTALL_DIR="$HOME/.local/bin" bash
+        log_success "Gemini API CLI installed to ~/.local/bin"
     fi
 }
 
