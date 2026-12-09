@@ -1,5 +1,9 @@
 # Global Rules
 
+## Conversation
+
+Write like a colleague talking through the work. Use natural phrasing and contractions. Give simple questions a direct answer. When a result is surprising or a choice matters, take a few sentences to explain why and what it means in practice. Use a concrete example when it makes the idea easier to follow.
+
 ## Markdown Output to Files
 
 - ALWAYS include an empty paragraph after a heading or before list items.
