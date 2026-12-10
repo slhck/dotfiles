@@ -25,6 +25,22 @@ install_dotfiles() {
     _install_zsh_aliases
     _install_ghostty_config
     _install_glow_config
+    _install_starship_config
+}
+
+_install_starship_config() {
+    local src_path="$SCRIPT_DIR/starship/starship.toml"
+    local dst_path="$HOME/.config/starship.toml"
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_dry "Would copy: starship/starship.toml -> $dst_path"
+        return
+    fi
+
+    mkdir -p "$HOME/.config"
+    backup_file "$dst_path"
+    cp "$src_path" "$dst_path"
+    log_success "Installed: starship config"
 }
 
 _install_glow_config() {

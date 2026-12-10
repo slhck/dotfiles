@@ -1,0 +1,7 @@
+# Starship prompt config, deployed to ~/.config/starship.toml
+"$schema" = 'https://starship.rs/config-schema.json'
+
+[hostname]
+ssh_only = false
+style = "bold yellow"
+format = "[$ssh_symbol$hostname]($style) in "
