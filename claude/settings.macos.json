@@ -1,4 +1,10 @@
 {
+  "sandbox": {
+    "excludedCommands": [
+      "xcodebuild",
+      "xcrun"
+    ]
+  },
   "hooks": {
     "Notification": [
       {
