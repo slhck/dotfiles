@@ -1,7 +1,11 @@
 # Starship prompt config, deployed to ~/.config/starship.toml
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# Shown only over SSH or as root; joins with hostname as user@host
+[username]
+format = "[$user]($style)@"
+
 [hostname]
 ssh_only = false
 style = "bold yellow"
-format = "[$ssh_symbol$hostname]($style) in "
+format = "[$hostname]($style) in "
