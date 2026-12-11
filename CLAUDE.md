@@ -48,7 +48,7 @@ cp zshrc ~/.zshrc && echo -e "\n# === OS-SPECIFIC CONFIG ===" >> ~/.zshrc && cat
 - `claude/settings.json` plus the macOS overlay → `~/.claude/settings.json` via `claude/install-settings.py`. Shared defaults override matching settings; private company-specific permissions and additional hooks survive the merge. Changed settings are backed up.
 - `claude/statusline-command.sh` → `~/.claude/statusline-command.sh`. Uses Bash, jq, and Git on both platforms.
 
-Keep company-specific `autoMode` permission context out of the tracked settings. herdr manages its own integration hook. To apply settings alone, run `python3 claude/install-settings.py --os macos` or `--os linux`.
+Keep company-specific `autoMode` permission context out of the tracked settings. To apply settings alone, run `python3 claude/install-settings.py --os macos` or `--os linux`.
 
 The `agents` installer also copies `codex/AGENTS.md` to `~/.codex/AGENTS.md` with a backup; both global instruction files include the `kitten icat` image preview command. macOS gets `kitten` from the Kitty cask in the Brewfile, while Linux installs the pinned standalone binary into `~/.local/bin`.
 
@@ -56,7 +56,7 @@ Herdr desktop app config lives in `herdr-app/`. The `agents` installer copies `s
 
 Rex config lives in `rex/init.lua`; the `agents` installer copies it to `~/.config/rex/init.lua` with a backup. Rex for Mac runs actions from the Mac's own `init.lua`, even for remote sessions, so key bindings such as Cmd-Shift-R (open the focused terminal's directory in VS Code, over Remote-SSH for remote hosts) take effect on the Mac. Apply with `rex config reload` there.
 
-Global Codex defaults live in `codex/`. The `agents` installer uses `uv run codex/install-settings.py --os macos` (or `--os linux`) to merge `config.toml` and the OS overlay into `~/.codex/config.toml`, preserving comments and making a backup before changes. Keep project trust, company-specific permissions, notification paths, MCP servers, installed plugins, and app-managed state out of the shared defaults. herdr manages Codex integration hooks.
+Global Codex defaults live in `codex/`. The `agents` installer uses `uv run codex/install-settings.py --os macos` (or `--os linux`) to merge `config.toml` and the OS overlay into `~/.codex/config.toml`, preserving comments and making a backup before changes. Keep project trust, company-specific permissions, notification paths, MCP servers, installed plugins, and app-managed state out of the shared defaults.
 
 ## Key Conventions
 

@@ -4,7 +4,7 @@
 install_agents() {
     log "Installing AI coding agents..."
 
-    # Claude Code, Codex, pi, and herdr are installed via their official
+    # Claude Code, Codex, and pi are installed via their official
     # install scripts (not Homebrew or npm) on both macOS and Linux.
     _install_claude_code
     _install_claude_md
@@ -15,12 +15,8 @@ install_agents() {
     _install_codex_settings
     _install_codex_md
     _install_pi_agent
-    _install_herdr
-    _install_herdr_plugins
-    _install_herdr_renderers
     _install_kitten
     _install_herdr_config
-    _install_herdr_app
     _install_herdr_app_config
     _install_rex_config
 
